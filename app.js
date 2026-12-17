@@ -1,4 +1,4 @@
-const V='?v=ec4b6067';
+const V='?v=81378ba3';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const P=60,SC=8,N=P*SC+1,calm=matchMedia('(prefers-reduced-motion:reduce)').matches; // SC scenes, P frames each, all moving down
 $$('h1,h2,p').forEach(e=>{const n=[...e.childNodes].reverse().find(n=>n.nodeType==3&&n.data.trim());if(n&&n.data.trim().split(/\s+/).length>3)n.data=n.data.replace(/\s+(\S+)\s*$/,' $1')});
@@ -8,20 +8,23 @@ const caps=$$('.cap').map(e=>({e,a:+e.dataset.a,b:+e.dataset.b}));
 let tall,fr=[],gen=0,cur=0,last=-1,raf=0;
 const near=i=>{for(let d=0;d<N;d++){if(fr[i-d]?.ok)return i-d;if(fr[i+d]?.ok)return i+d}return -1};
 // a coarse film first so it scrubs right away, then always the frames just ahead of the viewer. the opening clip gets the line to itself
-let open1=false;const step=navigator.connection?.saveData?2:1;
+let quick,miss=false;const qc=document.createElement('canvas'),qx=qc.getContext('2d');let open1=false;const step=navigator.connection?.saveData?2:1;
 function load(){const g=++gen;fr=[];last=-1;const dir=tall?'film-m/':'film/',left=new Set(),q=[0];for(let i=0;i<N;i+=step)left.add(i);for(const st of[20,10])for(let i=0;i<N;i+=st)q.push(i);
  const pick=()=>{while(q.length){const i=q.shift();if(left.has(i))return i}const c=Math.round(goal());for(let d=0;d<N;d++){if(left.has(c+d))return c+d;if(d<N/4&&left.has(c-d*4))return c-d*4}return -1};
  const next=()=>{if(g!=gen)return;const i=pick();if(i<0)return;left.delete(i);const m=new Image();m.decoding='async';m.onload=()=>{if(g!=gen)return;m.ok=1;if(Math.abs(i-cur)<24){last=-1;kick()}next()};m.onerror=next;m.src=dir+String(i).padStart(3,'0')+'.webp'+V;fr[i]=m};
- next();const rest=()=>{if(g==gen)for(let k=0;k<11;k++)next()};open1?rest():addEventListener('noga-open',rest,{once:true})}
+ next();quick=new Image();quick.onload=()=>{last=-1;kick()};quick.src=(tall?'img/quick-m.webp':'img/quick.webp')+V;const rest=()=>{if(g==gen)for(let k=0;k<11;k++)next()};open1?rest():addEventListener('noga-open',rest,{once:true})}
 function size(){const t=innerWidth<=innerHeight;const d=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;if(t!==tall){tall=t;load()}last=-1;kick()}
 const goal=()=>{const r=film.getBoundingClientRect();return Math.max(0,Math.min(1,-r.top/(r.height-innerHeight)))*(N-1)};
-function draw(){const i=near(Math.round(cur));if(i<0||i==last)return;last=i;const m=fr[i],W=cv.width,H=cv.height,nw=m.naturalWidth,nh=m.naturalHeight;cx.imageSmoothingQuality='high';
+function draw(){const want=Math.round(cur),n=near(want),far=n<0?999:Math.abs(n-want),s=Math.round(want/10);let m,i,nw,nh;
+ if(far>5&&far>Math.abs(s*10-want)&&quick?.complete&&quick.naturalWidth){i='q'+s;miss=false;if(i===last)return;nw=quick.naturalWidth/7;nh=quick.naturalHeight/7;qc.width=nw;qc.height=nh;qx.drawImage(quick,s%7*nw,(s/7|0)*nh,nw,nh,0,0,nw,nh);m=qc}
+ else{miss=far>12;if(n<0)return;i=n;if(i===last)return;m=fr[n];nw=m.naturalWidth;nh=m.naturalHeight}
+ last=i;const W=cv.width,H=cv.height;cx.imageSmoothingQuality='high';
  if(!tall){const s=Math.max(W/nw,H/nh),w=nw*s,h=nh*s;cx.drawImage(m,(W-w)*.4,(H-h)/2,w,h);return}
  // phone: the picture keeps its full width, its floor continues softly below it
  const w=W,h=W/nw*nh;tx.drawImage(m,0,nh*.86,nw,nh*.14,0,0,2,2);cx.drawImage(tiny,.5,.5,1,1,0,h*.8,W,H-h*.8);
  soft.width=w;soft.height=h;sx.drawImage(m,0,0,w,h);sx.globalCompositeOperation='destination-out';const l=sx.createLinearGradient(0,h*.8,0,h);l.addColorStop(0,'#0000');l.addColorStop(1,'#000');sx.fillStyle=l;sx.fillRect(0,h*.8,w,h*.2+1);cx.drawImage(soft,0,0)}
 function tick(){raf=0;const g=goal();cur+=(g-cur)*(calm?1:.12);if(Math.abs(g-cur)<.05)cur=g;draw();const t=cur/P;
- for(const c of caps){const o=Math.max(0,Math.min(1,(t-c.a)/.1,(c.b-t)/.1));c.e.style.opacity=o;c.e.style.visibility=o>.01?'visible':'hidden';
+ for(const c of caps){const o=miss?0:Math.max(0,Math.min(1,(t-c.a)/.1,(c.b-t)/.1));c.e.style.opacity=o;c.e.style.visibility=o>.01?'visible':'hidden';
   // words ride up with the picture while the camera goes down
   if(!calm)c.e.style.setProperty('--dy',(t-c.a<.1?(1-o)*9:c.b-t<.1?(o-1)*9:0)+'svh')}
  if(cur!=g)kick()}
