@@ -1,4 +1,4 @@
-const V='?v=e453a2ac';
+const V='?v=d521479c';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const P=60,SC=8,N=P*SC+1,calm=matchMedia('(prefers-reduced-motion:reduce)').matches; // SC scenes, P frames each, all moving down
 $$('h1,h2,p').forEach(e=>{const n=[...e.childNodes].reverse().find(n=>n.nodeType==3&&n.data.trim());if(n&&n.data.trim().split(/\s+/).length>3)n.data=n.data.replace(/\s+(\S+)\s*$/,' $1')});
@@ -35,6 +35,7 @@ function tick(){raf=0;const g=goal();cur+=(g-cur)*(calm?1:.12);if(Math.abs(g-cur
  if(cur!=g)kick()}
 const kick=()=>{raf||(raf=requestAnimationFrame(tick))};
 addEventListener('scroll',kick,{passive:true});addEventListener('resize',size);size();
+$('.spin button').onclick=()=>scrollTo({top:film.offsetTop+(film.offsetHeight-stage.offsetHeight)*1.5/SC,behavior:calm?'instant':'smooth'});
 // the drawer: press a piece and it turns into its next life, film first, then the sharp still
 const ans=$('.answer'),pan=$('.pan'),picks=$$('.pan button'),tv=$('.pan video'),now=$('.now'),back=$('.back'),next=$('.next'),ask=ans.textContent;let run=0,from;
 const url=(k,e)=>`img/turn-${k}${tall?'-m':''}.${e}${V}`,say=$('.say'),show=n=>{if(n==run){now.classList.add('on');say.classList.remove('wait')}};
