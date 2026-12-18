@@ -1,4 +1,4 @@
-const V='?v=d521479c';
+const V='?v=e68f1ff1';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const P=60,SC=8,N=P*SC+1,calm=matchMedia('(prefers-reduced-motion:reduce)').matches; // SC scenes, P frames each, all moving down
 $$('h1,h2,p').forEach(e=>{const n=[...e.childNodes].reverse().find(n=>n.nodeType==3&&n.data.trim());if(n&&n.data.trim().split(/\s+/).length>3)n.data=n.data.replace(/\s+(\S+)\s*$/,' $1')});
